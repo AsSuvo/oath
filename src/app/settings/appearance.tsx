@@ -1,0 +1,54 @@
+"use client";
+
+import { Check, Palette } from "lucide-react";
+import { motion } from "motion/react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useTrackerStore } from "@/store/tracker-store";
+import type { Accent } from "@/types/tracker";
+
+const accents: { value: Accent; label: string; color: string }[] = [
+  { value: "violet", label: "Violet", color: "#8761f6" },
+  { value: "cyan", label: "Cyan", color: "#20c1eb" },
+  { value: "emerald", label: "Emerald", color: "#24c79a" },
+];
+
+export function AppearanceSettings() {
+  const activeAccent = useTrackerStore((state) => state.settings.accent);
+  const storageStatus = useTrackerStore((state) => state.storageStatus);
+  const updateSettings = useTrackerStore((state) => state.updateSettings);
+  const [saving, setSaving] = useState(false);
+
+  async function changeAccent(accent: Accent) {
+    setSaving(true);
+    try {
+      await updateSettings({ accent });
+    } catch {
+      toast.error("Couldn’t save your accent color.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="glass-card appearance-panel" aria-labelledby="appearance-heading">
+      <div className="flex items-center gap-3">
+        <span className="tile-icon tile-violet"><Palette size={20} /></span>
+        <h2 id="appearance-heading" className="section-heading mb-0">Appearance</h2>
+      </div>
+      <fieldset className="accent-settings" disabled={saving || storageStatus !== "ready"}>
+        <legend>Accent color</legend>
+        <div className="accent-options">
+          {accents.map(({ value, label, color }) => (
+            <motion.button key={value} type="button" className="accent-button" aria-pressed={value === activeAccent}
+              whileTap={{ scale: 0.96 }} onClick={() => changeAccent(value)}>
+              <span className="color-preview" style={{ backgroundColor: color }} />
+              {label}
+              {activeAccent === value && <Check size={16} />}
+            </motion.button>
+          ))}
+        </div>
+      </fieldset>
+    </section>
+  );
+}
