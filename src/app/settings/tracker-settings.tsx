@@ -60,7 +60,7 @@ export function TrackerSettingsPanel() {
   }
 
   return <>
-    <section id="focus-goals" className="glass-card tracker-card">
+    <section id="focus-goals" className="surface-card tracker-card">
       <h2>Focus goals</h2>
       <form onSubmit={saveGoals} className="edit-form" key={JSON.stringify(settings)}>
         <div className="field-grid">
@@ -86,7 +86,7 @@ export function TrackerSettingsPanel() {
         <div className="tracker-actions"><button disabled={action.busy} className="tracker-primary">Save settings</button></div>
       </form>
     </section>
-    <section className="glass-card tracker-card">
+    <section className="surface-card tracker-card">
       <div className="row-between"><h2>Categories</h2><button onClick={() => setEditing("new")}>Add category</button></div>
       {editing && <form className="edit-form" key={category?.id ?? "new"} onSubmit={saveCategory}>
         <div className="field-grid">
@@ -102,8 +102,8 @@ export function TrackerSettingsPanel() {
         }}>Archive</button></div>
       </div>)}
     </section>
-    <section className="glass-card tracker-card"><div className="row-between"><h2>Habits</h2><Link className="text-link" href="/habits">Manage habits</Link></div></section>
-    <section className="glass-card tracker-card">
+    <section className="surface-card tracker-card"><div className="row-between"><h2>Habits</h2><Link className="text-link" href="/habits">Manage habits</Link></div></section>
+    <section className="surface-card tracker-card">
       <h2>Data and backups</h2><p className="muted">Import merges records by ID and applies the backup’s preferences. An active local timer takes priority.</p>
       <div className="tracker-actions">
         <button onClick={download}>Export JSON</button>

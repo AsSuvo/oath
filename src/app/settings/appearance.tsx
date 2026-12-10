@@ -31,7 +31,7 @@ export function AppearanceSettings() {
   }
 
   return (
-    <section className="glass-card appearance-panel" aria-labelledby="appearance-heading">
+    <section className="surface-card appearance-panel" aria-labelledby="appearance-heading">
       <div className="flex items-center gap-3">
         <span className="tile-icon tile-violet"><Palette size={20} /></span>
         <h2 id="appearance-heading" className="section-heading mb-0">Appearance</h2>

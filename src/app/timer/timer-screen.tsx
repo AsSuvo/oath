@@ -94,7 +94,7 @@ export function TimerScreen() {
   return <div className="page-stack">
     <Heading title="Timer">Track your study and work sessions.</Heading>
     <div className="tracker-grid focus-layout">
-      <section className="glass-card tracker-card focus-studio" aria-labelledby="session-title">
+      <section className="surface-card tracker-card focus-studio" aria-labelledby="session-title">
         <h2 id="session-title"><TimerReset size={17} /> Focus session</h2>
         <FocusDial state={focusState} time={clock(focusState === "saved" ? lastDuration ?? 0 : delta)} />
         <div className="field-grid">
@@ -108,12 +108,12 @@ export function TimerScreen() {
           {timer && <motion.button whileTap={{ scale: 0.97 }} disabled={action.busy} onClick={() => transition(true)}><Check size={17} /> Stop & save</motion.button>}
         </div>
       </section>
-      <section className="glass-card tracker-card focus-goal"><h2><Target size={17} /> Today’s focus goal</h2>
+      <section className="surface-card tracker-card focus-goal"><h2><Target size={17} /> Today’s focus goal</h2>
         <Ring value={todayMs / (goal * 60_000)}><strong><CountUp value={Math.floor(todayMs / 60_000)} suffix="m" /></strong><span>of {goal}m</span></Ring>
       </section>
     </div>
     <GoalProgress />
-    <section className="glass-card tracker-card">
+    <section className="surface-card tracker-card">
       <div className="row-between"><h2>Session history</h2><button disabled={!data} onClick={() => setEditing("new")}>Add session</button></div>
       {editing && <form className="edit-form" key={record?.id ?? "new"} onSubmit={save}>
         <div className="field-grid">

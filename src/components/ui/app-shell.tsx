@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <aside className="sidebar">
           <Link className="brand" href="/">
             <span className="brand-mark"><Focus size={22} strokeWidth={2.3} /></span>
-            <span>Focus<span className="brand-muted">Tracker</span></span>
+            <span>Focus Tracker</span>
           </Link>
           <nav className="navigation" aria-label="Main navigation">
             {navigation.map(({ href, label, icon: Icon }) => (
@@ -69,12 +69,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>{storageStatus === "ready" ? "Stored on this device" : storageStatus === "loading" ? "Connecting local storage" : "Local storage unavailable"}</span>
           </div>
         </aside>
-        <Watcher />
         <div className="workspace">
           <header className="topbar">
             <p className="breadcrumb"><span>Workspace</span><span aria-hidden>/</span><strong>{activePage?.label ?? "Focus Tracker"}</strong></p>
             <Link className="mobile-brand brand" href="/"><span className="brand-mark"><Focus size={19} /></span>Focus Tracker</Link>
             <div className="topbar-actions">
+              <Watcher />
               {today && <time className="date-pill" dateTime={format(today, "yyyy-MM-dd")}><CalendarDays size={15} /> {format(today, "EEE, MMM d")}</time>}
               <motion.button className="icon-button" type="button" whileTap={{ scale: 0.9 }}
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}

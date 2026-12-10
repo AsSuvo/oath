@@ -40,12 +40,18 @@ export function HabitsScreen() {
 
   return <div className="page-stack">
     <Heading title="Habits">Check in on the habits you want to build or break.</Heading>
-    <section className="glass-card tracker-card">
-      <div className="row-between"><label>Check-in date<input type="date" max={todayKey} value={day} onChange={(e) => setDay(e.target.value)} /></label><button onClick={() => setEditing("new")}>Add habit</button></div>
+    <section className="surface-card tracker-card habit-summary" aria-labelledby="habit-summary-heading">
+      <div className="habit-summary-copy">
+        <h2 id="habit-summary-heading">Check-in progress</h2>
+        <label>Check-in date<input type="date" max={todayKey} value={day} onChange={(e) => setDay(e.target.value)} /></label>
+      </div>
       <Ring value={(result.percent ?? 0) / 100}><strong>{result.percent === null ? "—" : Math.round(result.percent) + "%"}</strong><span>{result.done} / {result.total} done</span></Ring>
     </section>
-    <section className="glass-card tracker-card">
-      <h2>{format(currentDay, "EEEE, MMM d")}</h2>
+    <section className="surface-card tracker-card">
+      <div className="row-between">
+        <h2>{format(currentDay, "EEEE, MMM d")}</h2>
+        <button className="tracker-primary" onClick={() => setEditing("new")}>Add habit</button>
+      </div>
       {editing && <form className="edit-form" key={habit?.id ?? "new"} onSubmit={save}>
         <div className="field-grid">
           <label>Name<input name="name" required maxLength={80} defaultValue={habit?.name} /></label>

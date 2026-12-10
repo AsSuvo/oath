@@ -29,7 +29,7 @@ export function GoalProgress({ period, breakdown = false }: { period?: GoalPerio
   const periods: GoalPeriod[] = period ? [period] : ["Week", "Month"];
   const plans = periods.map((item) => goalPlan(today, item, settings, data.sessions)).filter((plan) => plan.total > 0);
 
-  return <section className="glass-card tracker-card focus-plans" aria-labelledby={headingId}>
+  return <section className="surface-card tracker-card focus-plans" aria-labelledby={headingId}>
     <div className="row-between">
       <h2 id={headingId}>Focus goals</h2>
       <Link href="/settings#focus-goals" className="text-link">Edit goals</Link>

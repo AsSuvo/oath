@@ -36,11 +36,12 @@ export function Heading({ title, children }: { title: string; children: ReactNod
 }
 
 export function Ring({ value, children }: { value: number; children: ReactNode }) {
+  const progress = Math.min(1, Math.max(0, value));
   return <div className="goal-ring">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="51" fill="none" stroke="var(--line)" strokeWidth="8" />
       <motion.circle cx="60" cy="60" r="51" fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round"
-        transform="rotate(-90 60 60)" initial={{ pathLength: 0 }} animate={{ pathLength: Math.min(1, Math.max(0, value)) }} />
+        transform="rotate(-90 60 60)" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: progress, opacity: progress > 0 ? 1 : 0 }} />
     </svg>
     <div>{children}</div>
   </div>;

@@ -114,30 +114,33 @@ export function Watcher() {
   if (!data || !date) return null;
   const label = mood === "watching" ? message : mood === "happy" ? "Habit goal reached!" : mood === "angry"
     ? "You can do better. Start with one check-in." : mood === "sleepy" ? "A short focus session still counts." : "";
-  return <>
-    <AnimatePresence>{["watching","happy","angry"].includes(mood) && <motion.div key={mood} aria-hidden className="watcher-glow"
-      style={{ boxShadow: `inset 0 0 70px ${shades[mood]}24` }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}</AnimatePresence>
-    <div className="watcher">
-      <AnimatePresence>{label && <motion.p className="watcher-bubble" key={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>{label}</motion.p>}</AnimatePresence>
-      <motion.div ref={origin} className="watcher-face" role="img" aria-label={`Watcher mood: ${mood}`}
-        variants={{ idle: { y: [0,-4,0] }, watching: { y: [0,-2,0] }, happy: { y: [0,-12,0] }, angry: { x: [0,-3,3,0] }, sleepy: { y: [0,2,0] } }}
-        animate={reduced ? { x: 0, y: 0 } : mood}
-        transition={{ duration: mood === "angry" ? 0.3 : mood === "happy" ? 0.7 : 3, repeat: mood === "happy" || mood === "angry" ? 2 : Infinity, repeatDelay: 1 }}
-        style={{ color: shades[mood] }}>
-        {mood === "happy" && <Sparkles className="watcher-sparkles" size={19} />}
-        <svg viewBox="0 0 104 70" aria-hidden="true">
-          <rect x="3" y="4" width="98" height="62" rx="23" fill="var(--watcher-fill)" stroke="currentColor" strokeWidth="1.7" />
-          {[32, 72].map((cx) => <motion.g key={cx} style={{ transformOrigin: `${cx}px 31px` }} animate={{ scaleY: blink && !reduced ? 0.1 : mood === "sleepy" ? 0.32 : 1 }}>
-            <ellipse cx={cx} cy="30" rx="13" ry="16" fill="currentColor" />
-            <motion.circle cx={cx} cy="30" r="6.5" fill="#141626" style={{ x: eyeX, y: eyeY }} />
-          </motion.g>)}
-          {mood === "angry" || mood === "watching" ? <path d="m19 15 23 10m20 0 23-10" fill="none" stroke="#171425" strokeWidth="4" /> : null}
-          <ellipse cx="21" cy="48" rx="6" ry="2.8" fill="#ff88be" opacity="0.75" />
-          <ellipse cx="83" cy="48" rx="6" ry="2.8" fill="#ff88be" opacity="0.75" />
-          <motion.path animate={{ d: mood === "happy" ? "M43 49 Q52 61 61 49" : mood === "angry" ? "M43 55 Q52 44 61 55" : "M43 52 Q52 55 61 52" }}
-            fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-      </motion.div>
+  return <div className="watcher">
+    <motion.div ref={origin} className="watcher-face" role="img" aria-label={`Watcher mood: ${mood}`}
+      variants={{ idle: { y: [0,-4,0] }, watching: { y: [0,-2,0] }, happy: { y: [0,-12,0] }, angry: { x: [0,-3,3,0] }, sleepy: { y: [0,2,0] } }}
+      animate={reduced ? { x: 0, y: 0 } : mood}
+      transition={{ duration: mood === "angry" ? 0.3 : mood === "happy" ? 0.7 : 3, repeat: mood === "happy" || mood === "angry" ? 2 : Infinity, repeatDelay: 1 }}
+      style={{ color: shades[mood] }}>
+      {mood === "happy" && <Sparkles className="watcher-sparkles" size={19} />}
+      <svg viewBox="0 0 104 70" aria-hidden="true">
+        <rect x="3" y="4" width="98" height="62" rx="23" fill="var(--watcher-fill)" stroke="currentColor" strokeWidth="1.7" />
+        {[32, 72].map((cx) => <motion.g key={cx} style={{ transformOrigin: `${cx}px 31px` }} animate={{ scaleY: blink && !reduced ? 0.1 : mood === "sleepy" ? 0.32 : 1 }}>
+          <ellipse cx={cx} cy="30" rx="13" ry="16" fill="currentColor" />
+          <motion.circle cx={cx} cy="30" r="6.5" fill="#141626" style={{ x: eyeX, y: eyeY }} />
+        </motion.g>)}
+        {mood === "angry" || mood === "watching" ? <path d="m19 15 23 10m20 0 23-10" fill="none" stroke="#171425" strokeWidth="4" /> : null}
+        <ellipse cx="21" cy="48" rx="6" ry="2.8" fill="#ff88be" opacity="0.75" />
+        <ellipse cx="83" cy="48" rx="6" ry="2.8" fill="#ff88be" opacity="0.75" />
+        <motion.path animate={{ d: mood === "happy" ? "M43 49 Q52 61 61 49" : mood === "angry" ? "M43 55 Q52 44 61 55" : "M43 52 Q52 55 61 52" }}
+          fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    </motion.div>
+    <div className="watcher-copy">
+      <strong>Watcher</strong>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.p key={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {label || "Focus companion"}
+        </motion.p>
+      </AnimatePresence>
     </div>
-  </>;
+  </div>;
 }

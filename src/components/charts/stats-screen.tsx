@@ -19,16 +19,17 @@ function Heatmap({ days, max, metric, title }: {
   days: ReturnType<typeof aggregate>; max: number; metric: "hours" | "percent"; title: string;
 }) {
   const offset = (days[0].date.getDay() + 6) % 7;
-  return <section className="glass-card tracker-card">
+  return <section className="surface-card tracker-card">
     <h2>{title}</h2>
     <div className="heatmap">
       {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((label) => <span className="muted" key={label}>{label}</span>)}
       {Array.from({ length: offset }, (_, i) => <span key={i} />)}
       {days.map((day) => {
         const value = day[metric];
+        const intensity = value ? 10 + 36 * value / max : 0;
         const descriptor = value === null ? "No active habits" : metric === "hours" ? value.toFixed(1) + " hours" : Math.round(value) + "%";
         return <div key={day.day} className="heat-cell" title={descriptor} aria-label={format(day.date,"MMM d") + ", " + descriptor}
-          style={{ background: `color-mix(in srgb, var(--accent) ${value ? 12 + 72 * value / max : 0}%, var(--glass))` }}>{day.date.getDate()}</div>;
+          style={{ background: `color-mix(in srgb, var(--accent) ${intensity}%, var(--panel-inset))` }}>{day.date.getDate()}</div>;
       })}
     </div>
   </section>;
@@ -62,12 +63,12 @@ export function StatsScreen() {
         <button key={label} aria-pressed={period === label} onClick={() => setPeriod(label)}>{label}</button>)}</div>
       <p className="muted">{format(start, "MMM d")}{period !== "Today" && " – " + format(end, "MMM d, yyyy")}</p>
     </div>
-    <div className="stat-grid">{summaries.map(([label, value]) => <section key={label} className="glass-card tracker-card">
+    <div className="stat-grid">{summaries.map(([label, value]) => <section key={label} className="surface-card tracker-card">
       <h2>{label}</h2><motion.strong key={value} className="stat-value" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }}>{label === "Focus time" ? <CountUp value={summary.hours} suffix="h" decimals={1} /> : label === "Average per day" ? <CountUp value={summary.average} suffix="h" decimals={1} /> : value}</motion.strong>
       {label === "Focus time" && <p className="stat-change muted">{change === null ? "No prior baseline" : <>{change >= 0 ? <ArrowUp size={14} /> : <ArrowDown size={14} />}{Math.abs(Math.round(change))}% vs previous {period === "Today" ? "day" : period.toLowerCase()}</>}</p>}
     </section>)}</div>
     <GoalProgress period={period === "Today" ? undefined : period} breakdown={period !== "Today"} />
-    {period === "Week" && <section className="glass-card tracker-card">
+    {period === "Week" && <section className="surface-card tracker-card">
       <h2>Focus hours and habit completion</h2>
       <div className="chart-area"><ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={chart} margin={{ top: 16, right: 0, left: 0 }}>
@@ -75,10 +76,10 @@ export function StatsScreen() {
           <XAxis dataKey="label" stroke="var(--muted)" />
           <YAxis yAxisId="hours" width={40} stroke="var(--muted)" unit="h" />
           <YAxis yAxisId="pct" orientation="right" width={44} domain={[0, 100]} stroke="var(--muted)" unit="%" />
-          <Tooltip contentStyle={{ background: "var(--glass-nav)", borderColor: "var(--line)", color: "var(--ink)" }} formatter={(value, name) => [typeof value === "number" ? Number(value.toFixed(2)) : value, name]} />
+          <Tooltip contentStyle={{ background: "var(--panel-raised)", borderColor: "var(--line)", borderRadius: 8, color: "var(--ink)" }} itemStyle={{ color: "var(--ink)" }} formatter={(value, name) => [typeof value === "number" ? Number(value.toFixed(2)) : value, name]} />
           <Legend />
           {categories.map((cat) => <Bar key={cat.id} yAxisId="hours" dataKey={`categories.${cat.id}`} name={cat.name} stackId="focus" fill={cat.color} isAnimationActive={false} />)}
-          <Line yAxisId="pct" dataKey="percent" name="Habits %" stroke="#35c9a0" strokeWidth={2} isAnimationActive={false} />
+          <Line yAxisId="pct" dataKey="percent" name="Habits %" stroke="var(--success)" strokeWidth={2} isAnimationActive={false} />
         </ComposedChart>
       </ResponsiveContainer></div>
     </section>}
