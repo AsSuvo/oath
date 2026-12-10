@@ -11,6 +11,7 @@ import { useLocalDate } from "@/hooks/use-local-date";
 import { useTrackerStore } from "@/store/tracker-store";
 
 import { observeTracker } from "@/lib/db/repository";
+import { HabitReminders } from "@/components/ui/habit-reminders";
 import { ActiveSession } from "@/components/ui/active-session";
 import { Watcher } from "@/components/watcher/watcher";
 
@@ -34,7 +35,7 @@ function Brand({ mobile = false }: { mobile?: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const activePage = navigation.find((item) => item.href === pathname);
-  const { theme, accent } = useTrackerStore((state) => state.settings);
+  const theme = useTrackerStore((state) => state.settings.theme);
   const storageStatus = useTrackerStore((state) => state.storageStatus);
   const loadSettings = useTrackerStore((state) => state.loadSettings);
   const updateSettings = useTrackerStore((state) => state.updateSettings);
@@ -59,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="app-shell" data-theme={theme} data-accent={accent}>
+      <div className="app-shell">
         <a className="skip-link" href="#content">Skip to content</a>
         <aside className="sidebar">
           <Brand />
@@ -96,6 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
         <ActiveSession />
+        <HabitReminders />
         <Toaster theme={theme} position="top-right" richColors />
       </div>
     </MotionConfig>

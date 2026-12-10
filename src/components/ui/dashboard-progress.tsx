@@ -3,6 +3,8 @@
 import { format, subDays } from "date-fns";
 import { ArrowUpRight, ChartNoAxesColumnIncreasing, Target } from "lucide-react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { ProgressBar } from "./tracker-controls";
 import { useLocalDate } from "@/hooks/use-local-date";
 import { aggregate } from "@/lib/stats";
 import { formatMinutes } from "@/lib/stats/goals";
@@ -10,6 +12,7 @@ import { useTrackerStore } from "@/store/tracker-store";
 
 export function DashboardProgress() {
   const today = useLocalDate();
+  const reduced = useReducedMotion();
   const data = useTrackerStore((state) => state.data);
   const goal = useTrackerStore((state) => state.settings.dailyGoalMinutes);
   const days = data && today ? aggregate(data, subDays(today, 6), today) : [];
@@ -38,7 +41,9 @@ export function DashboardProgress() {
                 return <li className="focus-history-day" key={day.day} data-today={isToday || undefined} title={label}>
                   <span className="sr-only">{label}</span>
                   <span className="focus-history-column" aria-hidden="true">
-                    <span className="focus-history-bar" style={{ height: `${100 * time / max}%` }} />
+                    <motion.span className="focus-history-bar" initial={reduced ? false : { height: "0%" }}
+                      animate={{ height: `${100 * time / max}%` }}
+                      transition={{ duration: reduced ? 0 : 0.5, delay: reduced || !time ? 0 : index * 0.025, ease: "easeOut" }} />
                   </span>
                   <span className="focus-history-label" aria-hidden="true">{format(day.date, "EEE")}</span>
                   <span className="focus-history-time" aria-hidden="true">{Math.floor(time)}m</span>
@@ -57,8 +62,8 @@ export function DashboardProgress() {
           <div className="daily-progress-metrics">
             <p className="dashboard-metric">{formatMinutes(focused)} <span>of {formatMinutes(goal)}</span></p>
             <div className="daily-progress-meter">
-              <progress value={Math.min(focused, goal)} max={goal} aria-labelledby="daily-progress-heading"
-                aria-valuetext={`${formatMinutes(focused)} focused of ${formatMinutes(goal)} planned`} />
+              <ProgressBar value={focused / goal} label="Today’s focus goal"
+                valueText={`${formatMinutes(focused)} focused of ${formatMinutes(goal)} planned`} />
               <span aria-hidden="true">{completion}%</span>
             </div>
             <p className="muted">{focused >= goal ? "Daily goal reached" : `${formatMinutes(Math.ceil(goal - focused))} left to reach your goal`}</p>

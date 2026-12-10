@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { defaultSettings } from "@/lib/db/defaults";
 import { trackerRepository } from "@/lib/db/repository";
+import { applyTheme } from "@/lib/utils/theme";
 import type { TrackerData, TrackerSettings } from "@/types/tracker";
 
 type StorageStatus = "loading" | "ready" | "unavailable";
@@ -23,12 +24,17 @@ export const useTrackerStore = create<TrackerState>((set) => ({
   storageStatus: "loading",
   async loadSettings() {
     try {
-      set({ settings: await trackerRepository.getSettings(), storageStatus: "ready" });
+      const settings = await trackerRepository.getSettings();
+      applyTheme(settings.theme);
+      set({ settings, storageStatus: "ready" });
     } catch {
+      delete document.documentElement.dataset.themePending;
       set({ storageStatus: "unavailable" });
     }
   },
   async updateSettings(patch) {
-    set({ settings: await trackerRepository.updateSettings(patch) });
+    const settings = await trackerRepository.updateSettings(patch);
+    applyTheme(settings.theme);
+    set({ settings });
   },
 }));

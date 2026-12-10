@@ -9,6 +9,7 @@ import { Heading } from "@/components/ui/tracker-controls";
 import { useLocalDate } from "@/hooks/use-local-date";
 import { GoalProgress } from "@/components/ui/goal-progress";
 import { CountUp } from "@/components/ui/count-up";
+import { habitRange } from "@/lib/stats/habits";
 import { aggregate, focusStreak, summarize } from "@/lib/stats";
 import { useTrackerStore } from "@/store/tracker-store";
 
@@ -47,6 +48,7 @@ export function StatsScreen() {
   const days = aggregate(data, start, end);
   const recordedDays = days.filter((day) => day.date <= today);
   const summary = summarize(recordedDays);
+  const habits = habitRange(data, start, today);
   const prior = summarize(aggregate(data, previous, subDays(start, 1)));
   const change = prior.hours ? (summary.hours - prior.hours) / prior.hours * 100 : null;
   const chart = days.map((day) => ({ ...day, label: format(day.date, "EEE"), percent: day.date <= today ? day.percent : null }));
@@ -54,7 +56,7 @@ export function StatsScreen() {
   const summaries = [
     ["Focus time", summary.hours.toFixed(1) + "h"], ["Average per day", summary.average.toFixed(1) + "h"],
     ["Best day", summary.best ? format(summary.best.date, "MMM d") : "—"], ["Focus streak", focusStreak(data, today) + " days"],
-    ["Habit success", summary.success === null ? "—" : Math.round(summary.success) + "%"],
+    ["Habit success", habits.total === 0 ? "—" : Math.round(100 * habits.done / habits.total) + "%"],
   ];
   return <div className="page-stack">
     <Heading title="Stats">Review your focus time and habit trends.</Heading>
@@ -78,8 +80,8 @@ export function StatsScreen() {
           <YAxis yAxisId="pct" orientation="right" width={44} domain={[0, 100]} stroke="var(--muted)" unit="%" />
           <Tooltip contentStyle={{ background: "var(--panel-raised)", borderColor: "var(--line)", borderRadius: 8, color: "var(--ink)" }} itemStyle={{ color: "var(--ink)" }} formatter={(value, name) => [typeof value === "number" ? Number(value.toFixed(2)) : value, name]} />
           <Legend />
-          {categories.map((cat) => <Bar key={cat.id} yAxisId="hours" dataKey={`categories.${cat.id}`} name={cat.name} stackId="focus" fill={cat.color} isAnimationActive={false} />)}
-          <Line yAxisId="pct" dataKey="percent" name="Habits %" stroke="var(--success)" strokeWidth={2} isAnimationActive={false} />
+          {categories.map((cat) => <Bar key={cat.id} yAxisId="hours" dataKey={`categories.${cat.id}`} name={cat.name} stackId="focus" fill={cat.color} isAnimationActive={!reduced} animationDuration={500} />)}
+          <Line yAxisId="pct" dataKey="percent" name="Habits %" stroke="var(--success)" strokeWidth={2} isAnimationActive={!reduced} animationDuration={650} />
         </ComposedChart>
       </ResponsiveContainer></div>
     </section>}

@@ -11,8 +11,8 @@ import { localDay } from "@/lib/utils/dates";
 import { useClock } from "@/components/ui/tracker-controls";
 import { useTrackerStore } from "@/store/tracker-store";
 
-const messages = ["I’m watching. Keep going.", "Stay with the task a little longer.", "Save that YouTube tab for your break."];
-const shades: Record<Mood, string> = { idle: "#a89afa", watching: "#88beff", happy: "#68e6b5", angry: "#ff927d", sleepy: "#adb1d2" };
+const messages = ["You’re making time for what matters.", "One thing at a time is enough.", "Keep going at your own pace."];
+const shades: Record<Mood, string> = { idle: "#a89afa", watching: "#88beff", happy: "#68e6b5", angry: "#efd399", sleepy: "#adb1d2" };
 
 export function Watcher() {
   const now = useClock();
@@ -116,7 +116,7 @@ export function Watcher() {
     idle: "Ready when you are.",
     watching: message || "Focusing with you.",
     happy: "Habit goal reached!",
-    angry: "Start with one check-in.",
+    angry: "A small step still counts.",
     sleepy: "A short session still counts.",
   };
   const label = labels[mood];

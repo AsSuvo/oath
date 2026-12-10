@@ -2,20 +2,18 @@
 
 import { useId } from "react";
 import { format } from "date-fns";
-import { motion } from "motion/react";
 import Link from "next/link";
+import { ProgressBar } from "./tracker-controls";
 import { goalPlan, formatMinutes, type GoalPeriod } from "@/lib/stats/goals";
 import { useLocalDate } from "@/hooks/use-local-date";
 import { useTrackerStore } from "@/store/tracker-store";
 
 function GoalBar({ label, focused, target }: { label: string; focused: number; target: number }) {
-  const percent = target ? Math.floor(100 * focused / target) : 0;
   return <div className="goal-meter">
     <div className="row-between"><strong>{label}</strong><span>{formatMinutes(focused)} / {formatMinutes(target)}</span></div>
-    {target > 0 ? <div className="goal-track" role="progressbar" aria-label={label} aria-valuenow={Math.min(percent, 100)}
-      aria-valuetext={`${formatMinutes(focused)} focused of ${formatMinutes(target)} planned`}>
-      <motion.div initial={false} animate={{ width: `${Math.min(percent, 100)}%` }} />
-    </div> : <p className="muted">No time planned for this day.</p>}
+    {target > 0 ? (
+      <ProgressBar value={focused / target} label={label} valueText={`${formatMinutes(focused)} focused of ${formatMinutes(target)} planned`} />
+    ) : <p className="muted">No time planned for this day.</p>}
   </div>;
 }
 

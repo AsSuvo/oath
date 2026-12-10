@@ -1,8 +1,15 @@
 export type DayKey = `${number}-${number}-${number}`;
 export type HabitKind = "do" | "dont";
-export type CheckInStatus = "done" | "resisted" | "failed";
+export type CheckInStatus = "done" | "resisted" | "failed" | "logged";
+export type HabitMood = "energized" | "steady" | "low";
+export type HabitObstacle = "tired" | "busy" | "forgot" | "motivation";
+export type HabitMeasure = "count" | "minutes";
+
+export interface HabitWindow {
+  from: DayKey;
+  through: DayKey;
+}
 export type Theme = "dark" | "light";
-export type Accent = "violet" | "cyan" | "emerald";
 
 export interface Category {
   id: string;
@@ -38,6 +45,18 @@ export interface Habit {
   name: string;
   kind: HabitKind;
   weeklyTarget: number | null;
+  weekdays?: number[];
+  measurement?: { unit: HabitMeasure; target: number; tinyTarget?: number };
+  tinyStep?: string;
+  routine?: string;
+  cueTime?: string;
+  cueLocation?: string;
+  reminder?: boolean;
+  identity?: string;
+  reward?: string;
+  graceDays?: number;
+  pauses?: HabitWindow[];
+  comebacks?: (HabitWindow & { target?: number })[];
   startsOn: DayKey;
   endsOn: DayKey | null;
 }
@@ -46,6 +65,10 @@ export interface HabitCheckIn {
   habitId: string;
   day: DayKey;
   status: CheckInStatus;
+  amount?: number;
+  note?: string;
+  mood?: HabitMood;
+  obstacle?: HabitObstacle;
 }
 
 export interface TrackerSettings {
@@ -57,8 +80,8 @@ export interface TrackerSettings {
   angryCheckTime: string;
   sleepyCheckTime: string;
   theme: Theme;
-  accent: Accent;
   soundEnabled: boolean;
+  habitSystemNotifications: boolean;
 }
 
 export interface TrackerData {

@@ -10,6 +10,7 @@ export class TrackerDatabase extends Dexie {
   habits!: Table<Habit, string>;
   checkIns!: Table<HabitCheckIn, [string, DayKey]>;
   celebrations!: Table<{ day: DayKey }, DayKey>;
+  habitReminders!: Table<{ habitId: string; day: DayKey }, [string, DayKey]>;
   timers!: Table<{ key: "active"; value: ActiveTimer }, "active">;
   settings!: Table<{ key: "preferences"; value: TrackerSettings }, "preferences">;
 
@@ -25,6 +26,7 @@ export class TrackerDatabase extends Dexie {
     });
 
     this.version(2).stores({ celebrations: "day" });
+    this.version(3).stores({ habitReminders: "[habitId+day], day" });
 
     this.on("populate", (transaction) =>
       transaction.table("categories").bulkAdd(defaultCategories),

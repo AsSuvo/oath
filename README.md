@@ -3,7 +3,7 @@
 Oath is a local-first workspace for study and work sessions, habit check-ins, and progress. It runs with Next.js, TypeScript, Tailwind CSS, and IndexedDB.
 
 - **Timer** offers a stopwatch and 15-, 25-, and 50-minute countdowns. Sessions survive reloads, and countdowns save automatically when they finish or when Oath next opens. Saved sessions can be added, edited, and deleted.
-- **Habits** supports daily and weekly targets, Do and Don’t check-ins, a weekly check-in strip, and current and best streaks. Weekly streaks count consecutive Monday-start weeks at or above the target.
+- **Habits** supports daily, weekday, and times-per-week schedules, with yes/no, count, and minutes check-ins. History, weekly reviews, grace days, vacation pauses, comeback goals, and private reflections use local calendar dates. Optional cue-time reminders appear while Oath is open.
 - **Stats** offers today, weekly, and monthly summaries. The weekly chart combines category hours and daily habit completion. The monthly calendars show daily intensity.
 - **Settings** controls daily, weekly, and monthly focus goals, Watcher times, appearance, sounds, categories, demo data, and JSON backups.
 

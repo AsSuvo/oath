@@ -9,9 +9,15 @@ export const defaultSettings: TrackerSettings = {
   angryCheckTime: "18:00",
   sleepyCheckTime: "16:00",
   theme: "dark",
-  accent: "cyan",
   soundEnabled: false,
+  habitSystemNotifications: false,
 };
+
+export function mergeSettings(preferences?: object, changes?: Partial<TrackerSettings>): TrackerSettings {
+  const settings: TrackerSettings & { accent?: unknown } = { ...defaultSettings, ...preferences, ...changes };
+  delete settings.accent;
+  return settings;
+}
 
 export const defaultCategories: Category[] = [
   { id: "study", name: "Study", color: "#a78bfa", archivedAt: null },

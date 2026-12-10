@@ -1,9 +1,9 @@
 import { liveQuery } from "dexie";
 import type { TrackerData } from "@/types/tracker";
 import type {
-  ActiveTimer, Category, DayKey, Habit, HabitCheckIn, Session, TrackerSettings,
+  ActiveTimer, Category, DayKey, Habit, HabitCheckIn, HabitWindow, Session, TrackerSettings,
 } from "@/types/tracker";
-import { defaultSettings } from "./defaults";
+import { mergeSettings } from "./defaults";
 import { TrackerDatabase } from "./schema";
 
 let database: TrackerDatabase | undefined;
@@ -37,10 +37,35 @@ export const trackerRepository = {
   },
   listCheckIns: (from: DayKey, until: DayKey) =>
     getDatabase().checkIns.where("day").between(from, until, true, false).toArray(),
-  async saveCheckIn(checkIn: HabitCheckIn) {
-    await getDatabase().checkIns.put(checkIn);
+  async updateHabit(id: string, update: (habit: Habit) => Habit) {
+    const db = getDatabase();
+    await db.transaction("rw", db.habits, async () => {
+      const habit = await db.habits.get(id);
+      if (!habit) throw new Error("This habit is no longer available.");
+      await db.habits.put(update(habit));
+    });
   },
-  deleteCheckIn: (habitId: string, day: DayKey) => getDatabase().checkIns.delete([habitId, day]),
+  async startHabitComeback(id: string, comeback: HabitWindow & { target?: number }) {
+    const db = getDatabase();
+    await db.transaction("rw", db.habits, db.checkIns, async () => {
+      const habit = await db.habits.get(id);
+      if (!habit) throw new Error("This habit is no longer available.");
+      await db.habits.put({ ...habit, comebacks: [...(habit.comebacks ?? []), comeback] });
+      const entry = await db.checkIns.get([id, comeback.from]);
+      if (entry?.amount !== undefined && comeback.target !== undefined && entry.amount >= comeback.target && entry.status === "logged") {
+        await db.checkIns.put({ ...entry, status: "done" });
+      }
+    });
+  },
+  async updateCheckIn(habitId: string, day: DayKey, update: (entry: HabitCheckIn) => HabitCheckIn | null) {
+    const db = getDatabase();
+    await db.transaction("rw", db.checkIns, async () => {
+      const key = [habitId, day] as [string, DayKey];
+      const next = update(await db.checkIns.get(key) ?? { habitId, day, status: "logged" });
+      if (next) await db.checkIns.put(next);
+      else await db.checkIns.delete(key);
+    });
+  },
 
   async getActiveTimer(): Promise<ActiveTimer | null> {
     return (await getDatabase().timers.get("active"))?.value ?? null;
@@ -61,13 +86,13 @@ export const trackerRepository = {
 
   async getSettings(): Promise<TrackerSettings> {
     const record = await getDatabase().settings.get("preferences");
-    return { ...defaultSettings, ...record?.value };
+    return mergeSettings(record?.value);
   },
   async updateSettings(patch: Partial<TrackerSettings>): Promise<TrackerSettings> {
     const db = getDatabase();
     return db.transaction("rw", db.settings, async () => {
       const record = await db.settings.get("preferences");
-      const value = { ...defaultSettings, ...record?.value, ...patch };
+      const value = mergeSettings(record?.value, patch);
       await db.settings.put({ key: "preferences", value });
       return value;
     });
@@ -121,6 +146,17 @@ export async function claimCelebration(day: DayKey) {
   return db.transaction("rw", db.celebrations, async () => {
     if (await db.celebrations.get(day)) return false;
     await db.celebrations.add({ day });
+    return true;
+  });
+}
+
+export async function claimHabitReminder(habitId: string, day: DayKey, quietSince?: DayKey) {
+  const db = getDatabase();
+  return db.transaction("rw", db.habitReminders, async () => {
+    if (await db.habitReminders.get([habitId, day])) return false;
+    if (quietSince && await db.habitReminders.where("[habitId+day]")
+      .between([habitId, quietSince], [habitId, day], true, false).first()) return false;
+    await db.habitReminders.add({ habitId, day });
     return true;
   });
 }

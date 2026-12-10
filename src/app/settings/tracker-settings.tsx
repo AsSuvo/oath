@@ -104,7 +104,7 @@ export function TrackerSettingsPanel() {
     </section>
     <section className="surface-card tracker-card"><div className="row-between"><h2>Habits</h2><Link className="text-link" href="/habits">Manage habits</Link></div></section>
     <section className="surface-card tracker-card">
-      <h2>Data and backups</h2><p className="muted">Import merges records by ID and applies the backup’s preferences. An active local timer takes priority.</p>
+      <h2>Data and backups</h2><p className="muted">Backups include habit notes and mood entries. Import merges records by ID and applies the backup’s preferences. An active local timer takes priority.</p>
       <div className="tracker-actions">
         <button onClick={download}>Export JSON</button>
         <label className="file-control">Import JSON<input type="file" accept=".json,application/json" disabled={action.busy} onChange={(event) => {
