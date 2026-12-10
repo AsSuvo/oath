@@ -99,6 +99,14 @@ export async function addTrackerData(data: TrackerData, settings?: TrackerSettin
   });
 }
 
+export function startTimer({ categoryId, note = "", targetMinutes }: Pick<ActiveTimer, "categoryId"> & Partial<Pick<ActiveTimer, "note" | "targetMinutes">>) {
+  const startedAt = new Date().toISOString();
+  return changeTimer(null, {
+    id: crypto.randomUUID(), startedAt, runningSince: startedAt, elapsedMs: 0,
+    categoryId, note: note.trim(), targetMinutes, intervals: [],
+  });
+}
+
 export async function changeTimer(expected: ActiveTimer | null, next: ActiveTimer) {
   const db = getDatabase();
   await db.transaction("rw", db.timers, async () => {

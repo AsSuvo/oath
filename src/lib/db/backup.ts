@@ -17,7 +17,7 @@ const intervals = (v: unknown) => v === undefined || list(v, (x) => date(x.start
 
 export function parseBackup(text: string): { data: TrackerData; settings: TrackerSettings } {
   const payload: unknown = JSON.parse(text);
-  if (!object(payload) || payload.version !== 1 || !object(payload.data) || !object(payload.settings)) throw Error("Choose a Focus Tracker JSON backup.");
+  if (!object(payload) || payload.version !== 1 || !object(payload.data) || !object(payload.settings)) throw Error("Choose a Oath JSON backup.");
   const { data } = payload;
   const settings = { ...defaultSettings, ...payload.settings };
   const valid =
@@ -30,7 +30,9 @@ export function parseBackup(text: string): { data: TrackerData; settings: Tracke
     list(data.checkIns, (x) => str(x.habitId) && day(x.day) && ["done", "resisted", "failed"].some((status) => status === x.status)) &&
     (data.timer === null || object(data.timer) && str(data.timer.id) && date(data.timer.startedAt) &&
       (data.timer.runningSince === null || date(data.timer.runningSince)) && number(data.timer.elapsedMs, 0) &&
-      str(data.timer.note) && nullableString(data.timer.categoryId) && intervals(data.timer.intervals)) &&
+      str(data.timer.note) && nullableString(data.timer.categoryId) && intervals(data.timer.intervals) &&
+      (data.timer.targetMinutes === undefined || Number.isInteger(data.timer.targetMinutes) && number(data.timer.targetMinutes, 1, 180) &&
+        data.timer.elapsedMs <= data.timer.targetMinutes * 60_000)) &&
     number(settings.dailyGoalMinutes, 1, 1440) && number(settings.successThreshold, 1, 100) &&
     Number.isInteger(settings.weeklyGoalMinutes) && number(settings.weeklyGoalMinutes, 0, 10_080) &&
     Number.isInteger(settings.monthlyGoalMinutes) && number(settings.monthlyGoalMinutes, 0, 44_640) &&

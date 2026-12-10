@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { format } from "date-fns";
-import { Activity, CalendarDays, ChartNoAxesColumnIncreasing, CheckCheck, Focus, LayoutGrid, Moon, Settings, Sun, Timer } from "lucide-react";
+import { Activity, CalendarDays, ChartNoAxesColumnIncreasing, CheckCheck, LayoutGrid, Moon, Settings, Sun, Timer } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +11,7 @@ import { useLocalDate } from "@/hooks/use-local-date";
 import { useTrackerStore } from "@/store/tracker-store";
 
 import { observeTracker } from "@/lib/db/repository";
+import { ActiveSession } from "@/components/ui/active-session";
 import { Watcher } from "@/components/watcher/watcher";
 
 const navigation = [
@@ -20,6 +21,15 @@ const navigation = [
   { href: "/stats", label: "Stats", icon: ChartNoAxesColumnIncreasing },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+
+function Brand({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <Link className={mobile ? "mobile-brand brand" : "brand"} href="/">
+      <span className="brand-mark" aria-hidden="true" />
+      <span>Oath</span>
+    </Link>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -52,10 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="app-shell" data-theme={theme} data-accent={accent}>
         <a className="skip-link" href="#content">Skip to content</a>
         <aside className="sidebar">
-          <Link className="brand" href="/">
-            <span className="brand-mark"><Focus size={22} strokeWidth={2.3} /></span>
-            <span>Focus Tracker</span>
-          </Link>
+          <Brand />
           <nav className="navigation" aria-label="Main navigation">
             {navigation.map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} className="nav-link" aria-current={href === pathname ? "page" : undefined}>
@@ -71,8 +78,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
         <div className="workspace">
           <header className="topbar">
-            <p className="breadcrumb"><span>Workspace</span><span aria-hidden>/</span><strong>{activePage?.label ?? "Focus Tracker"}</strong></p>
-            <Link className="mobile-brand brand" href="/"><span className="brand-mark"><Focus size={19} /></span>Focus Tracker</Link>
+            <p className="breadcrumb"><span>Workspace</span><span aria-hidden>/</span><strong>{activePage?.label ?? "Oath"}</strong></p>
+            <Brand mobile />
             <div className="topbar-actions">
               <Watcher />
               {today && <time className="date-pill" dateTime={format(today, "yyyy-MM-dd")}><CalendarDays size={15} /> {format(today, "EEE, MMM d")}</time>}
@@ -88,6 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </main>
         </div>
+        <ActiveSession />
         <Toaster theme={theme} position="top-right" richColors />
       </div>
     </MotionConfig>

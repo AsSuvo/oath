@@ -27,6 +27,7 @@ export interface ActiveTimer {
   // The current wall-clock anchor is null while paused.
   runningSince: string | null;
   elapsedMs: number;
+  targetMinutes?: number;
   intervals?: { start: string; end: string }[];
   categoryId: string | null;
   note: string;

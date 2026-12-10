@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { subDays } from "date-fns";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { Sparkles } from "lucide-react";
@@ -112,9 +112,15 @@ export function Watcher() {
   }, [day, percent, reduced, settings.successThreshold]);
 
   if (!data || !date) return null;
-  const label = mood === "watching" ? message : mood === "happy" ? "Habit goal reached!" : mood === "angry"
-    ? "You can do better. Start with one check-in." : mood === "sleepy" ? "A short focus session still counts." : "";
-  return <div className="watcher">
+  const labels: Record<Mood, string> = {
+    idle: "Ready when you are.",
+    watching: message || "Focusing with you.",
+    happy: "Habit goal reached!",
+    angry: "Start with one check-in.",
+    sleepy: "A short session still counts.",
+  };
+  const label = labels[mood];
+  return <div className="watcher" style={{ "--watcher-mood": shades[mood] } as CSSProperties}>
     <motion.div ref={origin} className="watcher-face" role="img" aria-label={`Watcher mood: ${mood}`}
       variants={{ idle: { y: [0,-4,0] }, watching: { y: [0,-2,0] }, happy: { y: [0,-12,0] }, angry: { x: [0,-3,3,0] }, sleepy: { y: [0,2,0] } }}
       animate={reduced ? { x: 0, y: 0 } : mood}
@@ -136,11 +142,13 @@ export function Watcher() {
     </motion.div>
     <div className="watcher-copy">
       <strong>Watcher</strong>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.p key={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          {label || "Focus companion"}
-        </motion.p>
-      </AnimatePresence>
+      <div role="status">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {label}
+          </motion.p>
+        </AnimatePresence>
+      </div>
     </div>
   </div>;
 }

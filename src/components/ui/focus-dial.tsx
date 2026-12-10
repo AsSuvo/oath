@@ -13,14 +13,14 @@ const status = {
 
 const units = ["Hours", "Minutes", "Seconds"];
 
-export function FocusDial({ state, time }: { state: FocusState; time: string }) {
+export function FocusDial({ state, time, countdown }: { state: FocusState; time: string; countdown: boolean }) {
   const { label, icon: Icon } = status[state];
 
   return (
     <div className="focus-dial" data-state={state}>
       <div className="dial-status" role="status"><Icon size={15} aria-hidden="true" />{label}</div>
       <div className="timer-digits">
-        <span className="sr-only">{state === "saved" ? "Saved session duration" : "Elapsed time"} {time}</span>
+        <span className="sr-only">{state === "saved" ? "Saved session duration" : countdown ? "Time remaining" : "Elapsed time"} {time}</span>
         {time.split(":").map((value, index) => (
           <div className="timer-unit" key={units[index]} aria-hidden="true">
             <span>{value}</span>

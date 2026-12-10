@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
+import { Check } from "lucide-react";
 import { Heading, Ring, useAction } from "@/components/ui/tracker-controls";
 import { trackerRepository } from "@/lib/db/repository";
 import { completion, habitStreak, isHabitActive } from "@/lib/stats";
@@ -23,6 +24,7 @@ export function HabitsScreen() {
   const result = completion(data, day);
   const habit = editing && editing !== "new" ? editing : null;
   const weekStart = startOfWeek(currentDay, { weekStartsOn: 1 });
+  const week = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,6 +48,20 @@ export function HabitsScreen() {
         <label>Check-in date<input type="date" max={todayKey} value={day} onChange={(e) => setDay(e.target.value)} /></label>
       </div>
       <Ring value={(result.percent ?? 0) / 100}><strong>{result.percent === null ? "—" : Math.round(result.percent) + "%"}</strong><span>{result.done} / {result.total} done</span></Ring>
+      <div className="habit-week" role="group" aria-label="Weekly check-ins">
+        {week.map((date) => {
+          const key = localDay(date);
+          const { done, total } = completion(data, key);
+          const complete = total > 0 && done === total;
+          const summary = key > todayKey ? "Future date" : total ? `${done} of ${total} done` : "No habits";
+
+          return <button key={key} type="button" aria-pressed={key === day} aria-current={key === todayKey ? "date" : undefined}
+            aria-label={`${format(date, "EEEE, MMM d")}, ${summary}`} disabled={key > todayKey} onClick={() => setDay(key)}>
+            <span>{format(date, "EEE")}</span><strong>{format(date, "d")}</strong>
+            <small aria-hidden="true">{key > todayKey || !total ? "—" : complete ? <Check size={13} /> : `${done}/${total}`}</small>
+          </button>;
+        })}
+      </div>
     </section>
     <section className="surface-card tracker-card">
       <div className="row-between">

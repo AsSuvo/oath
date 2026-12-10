@@ -19,7 +19,7 @@ function GoalBar({ label, focused, target }: { label: string; focused: number; t
   </div>;
 }
 
-export function GoalProgress({ period, breakdown = false }: { period?: GoalPeriod; breakdown?: boolean }) {
+export function GoalProgress({ period, breakdown = false, hideEmpty = false }: { period?: GoalPeriod; breakdown?: boolean; hideEmpty?: boolean }) {
   const today = useLocalDate();
   const data = useTrackerStore((s) => s.data);
   const settings = useTrackerStore((s) => s.settings);
@@ -28,6 +28,8 @@ export function GoalProgress({ period, breakdown = false }: { period?: GoalPerio
 
   const periods: GoalPeriod[] = period ? [period] : ["Week", "Month"];
   const plans = periods.map((item) => goalPlan(today, item, settings, data.sessions)).filter((plan) => plan.total > 0);
+
+  if (hideEmpty && plans.length === 0) return null;
 
   return <section className="surface-card tracker-card focus-plans" aria-labelledby={headingId}>
     <div className="row-between">

@@ -9,7 +9,7 @@ export const defaultSettings: TrackerSettings = {
   angryCheckTime: "18:00",
   sleepyCheckTime: "16:00",
   theme: "dark",
-  accent: "violet",
+  accent: "cyan",
   soundEnabled: false,
 };
 
